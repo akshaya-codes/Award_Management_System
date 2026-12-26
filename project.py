@@ -1,11 +1,31 @@
+import os
 import sys
 import time
 import mysql.connector as mycon
-con=mycon.connect(host='localhost',user='',password='',database="Project")
+
+# Database login comes from environment variables (see README) instead of being hard-coded.
+DB = dict(host=os.environ.get("DB_HOST", "localhost"),
+          user=os.environ.get("DB_USER", "root"),
+          password=os.environ.get("DB_PASSWORD", ""))
+con=mycon.connect(**DB,database="Project")
 from tabulate import tabulate
 import csv
 import matplotlib.pyplot as mpt
 from PIL import Image
+
+
+class _NoImage:
+    def show(self):
+        pass
+
+
+def open_image(path):
+    # Show the nominee artwork if it is present; never crash the vote if it isn't.
+    try:
+        return Image.open(path)
+    except FileNotFoundError:
+        print("(image " + path + " not found, skipping)")
+        return _NoImage()
 
 #Random modules   
     
@@ -74,13 +94,15 @@ def table():
     
 def vote(T_Name,T_ID):
     cursor=con.cursor()
-    cursor.execute("update {} set Count=Count+1 where ID={}".format(T_Name,T_ID))
+    if T_Name not in ("Song_of_the_Year","Best_Music_Video","Album_of_the_Year"):
+        raise ValueError("unknown award table")
+    cursor.execute("update " + T_Name + " set Count=Count+1 where ID=%s",(T_ID,))
     con.commit()
     
 #vote()
     
 def winner_tab1():
-    con=mycon.connect(host='localhost',user='',password='',database="Project")
+    con=mycon.connect(**DB,database="Project")
     cursor=con.cursor()
     cursor.execute("select * from Song_of_the_Year")
     data=cursor.fetchall()
@@ -104,7 +126,7 @@ def winner_tab1():
 #winner_tab1()
         
 def winner_tab2():
-    con=mycon.connect(host='localhost',user='',password='',database="Project")
+    con=mycon.connect(**DB,database="Project")
     cursor=con.cursor()
     cursor.execute("select * from Best_Music_Video")
     data=cursor.fetchall()
@@ -128,7 +150,7 @@ def winner_tab2():
 #winner_tab2()
         
 def winner_tab3():
-    con=mycon.connect(host='localhost',user='',password='',database="Project")
+    con=mycon.connect(**DB,database="Project")
     cursor=con.cursor()
     cursor.execute("select * from Album_of_the_Year")
     data=cursor.fetchall()
@@ -152,7 +174,7 @@ def winner_tab3():
 #winner_tab3()
         
 def suggestions():
-    con=mycon.connect(host='localhost',user='',password='')
+    con=mycon.connect(**DB)
     cursor=con.cursor()
     cursor.execute("use Project")
     cursor.execute("select * from Credentials")
@@ -237,7 +259,7 @@ def plt3():
 #Voter signin/signup
 
 def signup():
-    con=mycon.connect(host='localhost',user='',password='')
+    con=mycon.connect(**DB)
     cursor=con.cursor()
     cursor.execute("use Project")
     cursor.execute("select * from Credentials")
@@ -271,7 +293,7 @@ def signup():
 def signin():
     username=input("Enter username: ")
     password=input("Enter password: ")
-    con=mycon.connect(host='localhost',user='',password='')
+    con=mycon.connect(**DB)
     cursor=con.cursor()
     cursor.execute("use Project")
     cursor.execute("select * from Credentials")
@@ -303,7 +325,7 @@ def signin():
 def admin_signin():
     username=input("Enter admin username: ")
     password=input("Enter admin password: ")
-    con=mycon.connect(host='localhost',user='',password='')
+    con=mycon.connect(**DB)
     cursor=con.cursor()
     cursor.execute("use Project")
     cursor.execute("select * from Admin")
@@ -330,7 +352,7 @@ def admin_signin():
 #admin_signin()
 
 def admin_add():
-    con=mycon.connect(host='localhost',user='',password='')
+    con=mycon.connect(**DB)
     cursor=con.cursor()
     cursor.execute("use Project")
     print("Choose the table in which a row is to be added")
@@ -383,7 +405,7 @@ def admin_add():
 #admin_add()
 
 def admin_delete():
-    con=mycon.connect(host='localhost',user='',password='')
+    con=mycon.connect(**DB)
     cursor=con.cursor()
     cursor.execute("use Project")
     ch=0
@@ -441,7 +463,7 @@ def admin_delete():
 #admin_delete()
 
 def view():
-    con=mycon.connect(host='localhost',user='',password='')
+    con=mycon.connect(**DB)
     cursor=con.cursor()
     cursor.execute("use Project")
     print("Options:")
@@ -477,7 +499,7 @@ def view():
 
 #MAIN CODE
  
-img=Image.open('poster.png')
+img=open_image('poster.png')
 img.show()
 
 time.sleep(1)
@@ -586,7 +608,7 @@ while (ctr==0):
                 cursor=con.cursor()
                 cursor.execute("select ID,Artist,Song,Album from Song_of_the_Year")
                 table()
-                img=Image.open('song.jpg')
+                img=open_image('song.jpg')
                 img.show()
                 T_id=int(input("Enter ID of the artist you'd like to vote for: "))
                 while True:
@@ -606,7 +628,7 @@ while (ctr==0):
                 cursor=con.cursor()
                 cursor.execute("select ID,Artist,Song,Album from Best_Music_Video")
                 table()
-                img=Image.open('video.jpg')
+                img=open_image('video.jpg')
                 img.show()
                 T_id=int(input("Enter ID of the artist you'd like to vote for: "))
                 
@@ -627,7 +649,7 @@ while (ctr==0):
                 cursor=con.cursor()
                 cursor.execute("select ID,Artist,Album from Album_of_the_Year")
                 table()
-                img=Image.open('album.jpg')
+                img=open_image('album.jpg')
                 img.show()
                 T_id=int(input("Enter ID of the artist you'd like to vote for: "))
                 
@@ -661,12 +683,12 @@ if ans=='y':
     suggestions()
 else:
     thankyou()
-    img=Image.open('ty.png')
+    img=open_image('ty.png')
     img.show()
     sys.exit()
     
 thankyou()
-img=Image.open('ty.png')
+img=open_image('ty.png')
 img.show()
 sys.exit()
 

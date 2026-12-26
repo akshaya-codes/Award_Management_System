@@ -1,84 +1,98 @@
-# BeatBlitz Award Management System
+# 🏆 BeatBlitz Awards: Voting System
 
-The **BeatBlitz Award Management System** is a Python-based application designed to streamline the process of managing awards, nominations, and recipients. It provides an efficient way to handle award-related data and automate workflows.
+A command-line voting system for a music awards show, backed by MySQL. Voters sign up and cast one vote per category, admins manage the nominees, and results appear as live pie charts.
 
----
+This was my **Grade 12 Computer Science project**: the first program I built that talked to a real database.
+
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C)
+
+<p align="center">
+  <img src="poster.png" width="58%" alt="BeatBlitz Awards poster shown at start-up">
+  <img src="docs/pie-chart.png" width="38%" alt="Song of the Year results pie chart">
+</p>
 
 ## Features
 
-### Voter Module
-- **Sign Up**: Create an account with a username and password (minimum 8 characters).
-- **Sign In**: Log in securely with password validation (maximum 3 attempts).
-- **Vote**: 
-  - Vote for award categories:
-    - **Song of the Year**
-    - **Best Music Video**
-    - **Album of the Year**
-  - Each user can vote only once per category.
-- **Suggestions**: Submit feedback or suggestions, stored in a CSV file.
+**Voters**
+- **Sign up** with a username and a password of at least 8 characters.
+- **Sign in**, with three attempts before the program exits.
+- **Vote** in Song of the Year, Best Music Video and Album of the Year, once per category. The nominee artwork opens before each vote.
+- **See results** as a pie chart straight after voting.
+- **Leave a suggestion**, saved to `suggestions.csv`.
 
-### Admin Module
-- **Sign In**: Admins can log in securely (maximum 3 attempts).
-- **Manage Awards**:
-  - Add, edit, or delete award categories.
-  - View all award categories and their details.
-- **View Results**: Access voting results and statistics.
+**Admins**
+- Sign in (three attempts).
+- **Add** or **delete** nominees in any category.
+- **View** each category's table with its current vote counts.
 
-### Results Visualization
-- Voting results are displayed as pie charts for better clarity and engagement.
+## A session
+
+```text
+          MENU
+Award Name         Award ID
+-----------------  -
+Song of the Year   1
+Best Music Video   2
+Album of the Year  3
+-----------------  -
+Options:
+1. Vote
+2. Exit
+Enter choice: 1
+Please enter the Award ID of the category you'd like to vote for(1/2/3): 3
+ID   Artist          Album
+---  --------------  -----------------------
+301  Taylor Swift    Midnights
+302  Olivia Rodrigo  GUTS
+303  Miley Cyrus     Endless Summer Vacation
+304  The Weeknd      After Hours
+---  --------------  -----------------------
+Enter ID of the artist you'd like to vote for: 301
+Your vote has been registered, thank you!
+```
+
+## Setup
+
+Requirements: Python 3 and a MySQL server.
+
+```bash
+pip install -r requirements.txt
+mysql -u root -p < schema.sql          # creates the "Project" database with sample nominees
+export DB_USER=root DB_PASSWORD='your-mysql-password'
+python project.py
+```
+
+`schema.sql` creates every table the program uses, a sample set of nominees and a demo admin login (`admin` / `admin123`). Change that login before using this anywhere real. The database connection is read from `DB_HOST` (default `localhost`), `DB_USER` (default `root`) and `DB_PASSWORD`.
+
+## Built with
+
+| | |
+|---|---|
+| **Python** | Program logic and the menu-driven interface |
+| **MySQL** (`mysql-connector-python`) | Voters, admins, nominees and vote counts |
+| **Matplotlib** | Results pie charts |
+| **Pillow** | Poster and nominee artwork |
+| **tabulate** | Table output in the terminal |
+| **CSV** | Voter suggestions |
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `project.py` | The whole program |
+| `schema.sql` | Database and sample data |
+| `poster.png`, `song.jpg`, `video.jpg`, `album.jpg`, `ty.png` | Images shown during a session |
+| `welcome.txt`, `instructions.txt`, `thankyou.txt` | Text shown at the start and end |
+
+## Looking back
+
+Things I'd do differently now:
+- **Passwords are stored in plain text.** Today I'd hash them (for example with `bcrypt`), as I did in my later [Gamified Study Planner](https://github.com/akshaya-codes/gamified-study-planner).
+- **Every function opens its own database connection.** A single shared connection would be simpler and faster.
+- **One vote per category is enforced per session, not per account.** Storing votes in their own table would stop a voter from signing in again and voting twice.
 
 ---
 
-## Technologies Used
-
-- **Python**: Core programming language.
-- **MySQL**: Database for storing user credentials, admin credentials, and award details.
-- **Matplotlib**: For visualizing voting results as pie charts.
-- **Pillow**: For displaying images during the voting process.
-- **Tabulate**: For displaying tabular data in a readable format.
-- **CSV**: For storing user suggestions.
-
----
-
-## Prerequisites
-
-- Python 3.x installed on your system.
-- MySQL database set up with the required tables.
-
----
-
-## Setup Instructions
-
-1. Clone the repository or download the project files.
-2. Navigate to the project directory.
-3. Install the required dependencies using the `requirements.txt` file:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Set up the MySQL database:
-   - Create a database named `Project`.
-   - Add the required tables (`Credentials`, `Admin`, `Song_of_the_Year`, etc.) as per the application's requirements.
-5. Run the application:
-   ```bash
-   python project.py
-   ```
-
-## Usage
-
-1. Launch the application.
-2. Choose between Admin and Voter options.
-3. Follow the on-screen instructions to manage awards, vote, or view results.
-
-## File Structure
-
-- `project.py`: Main application file.
-- `welcome.txt`: Welcome message displayed at the start of the program.
-- `thankyou.txt`: Thank-you message displayed at the end of the program.
-- `instructions.txt`: Instructions for using the application.
-- `suggestions.csv`: Stores user suggestions.
-- `README.md`: Project documentation.
-
-## Author
-
-Created by **C.V. Akshaya** as part of a Grade 12 project.
+Created by **Akshaya Rajan** as a Grade 12 Computer Science project.
